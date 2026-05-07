@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BannerKill</string>
+    <string name="accessibility_service_description">BannerKill automatically dismisses Open in App banners in your browser.</string>
+</resources>

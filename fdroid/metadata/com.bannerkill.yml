@@ -1,0 +1,18 @@
+Categories:
+  - Internet
+  - Accessibility
+
+License: Apache-2.0
+
+AutoName: BannerKill
+
+SourceCode: https://github.com/your-username/bannerkill
+IssueTracker: https://github.com/your-username/bannerkill/issues
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 1
+    commit: v1.0.0
+    subdir: app
+    gradle:
+      - yes
