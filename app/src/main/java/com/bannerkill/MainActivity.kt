@@ -6,7 +6,8 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.material3.MaterialTheme
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.bannerkill.ui.theme.BannerKillTheme
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
@@ -15,6 +16,8 @@ import androidx.navigation.compose.rememberNavController
 import com.bannerkill.ui.allowlist.AllowlistScreen
 import com.bannerkill.ui.allowlist.AllowlistViewModel
 import com.bannerkill.ui.debug.DebugLogScreen
+import com.bannerkill.ui.home.HomeScreen
+import com.bannerkill.ui.home.HomeViewModel
 import com.bannerkill.ui.keywords.KeywordsScreen
 import com.bannerkill.ui.keywords.KeywordsViewModel
 import com.bannerkill.ui.logs.LogViewModel
@@ -26,20 +29,29 @@ import com.bannerkill.ui.settings.SettingsViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MaterialTheme {
+            BannerKillTheme {
                 val navController = rememberNavController()
                 NavHost(
                     navController = navController,
-                    startDestination = "settings"
+                    startDestination = "home"
                 ) {
+                    composable("home") {
+                        val homeViewModel: HomeViewModel = viewModel()
+                        HomeScreen(
+                            viewModel = homeViewModel,
+                            onNavigateToSettings = { navController.navigate("settings") }
+                        )
+                    }
                     composable("settings") {
                         val context = LocalContext.current
                         val settingsViewModel: SettingsViewModel = viewModel()
                         SettingsScreen(
                             viewModel = settingsViewModel,
+                            onBack = { navController.popBackStack() },
                             onNavigateToAccessibilitySettings = {
                                 context.startActivity(
                                     Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)

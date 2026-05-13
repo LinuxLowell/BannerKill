@@ -12,6 +12,7 @@ import com.bannerkill.data.entity.DismissalLog
 import com.bannerkill.data.entity.PendingReview
 import com.bannerkill.debug.DebugLogBuffer
 import com.bannerkill.debug.DebugOverlayManager
+import com.bannerkill.detection.ChromeDisambiguationHandler
 import com.bannerkill.detection.CookieDetectionEngine
 import com.bannerkill.detection.DetectionEngine
 import com.bannerkill.detection.NodeScorer
@@ -46,6 +47,12 @@ class BannerKillService : AccessibilityService() {
 
     // Accessed only on handlerThread inside runBlocking — no synchronisation needed.
     private val cooldownMap = HashMap<String, Long>()
+
+    // Timestamp of the last successful click action. Used to suppress re-scans
+    // triggered by the flood of CONTENT_CHANGED events that follow a dismissal.
+    // Accessed only on handlerThread — no synchronisation needed.
+    private var lastActionTimestamp = 0L
+    private val POST_ACTION_COOLDOWN_MS = 2_000L
 
     // Captured in onServiceConnected; immutable after that.
     private var screenWidth: Int = 0
@@ -137,10 +144,43 @@ class BannerKillService : AccessibilityService() {
         // Housekeeping: remove expired undo-monitor entries before doing any work.
         undoMonitor.purgeExpired()
 
+        // Suppress scans that arrive in the wake of a recent dismissal. The burst of
+        // CONTENT_CHANGED events that browsers fire while a modal is closing would
+        // otherwise cause the detection pass to run on transiently-visible page nodes.
+        val now = System.currentTimeMillis()
+        if (now - lastActionTimestamp < POST_ACTION_COOLDOWN_MS) return
+
         if (db.allowlistEntryDao().isDomainAllowlisted(domain)) return
 
         // getRootInActiveWindow() may return null if no window is available.
         val root = rootInActiveWindow ?: return
+
+        // ── Chrome / browser "See [App] In…" disambiguation sheet ────────────
+        // Runs before the general detection pass. On a successful click we update
+        // the action timestamp and return — running the full detection pass on a
+        // page that is mid-transition causes the engine to click exposed page links,
+        // which is the DuckDuckGo-specific bug this early-return fixes.
+        if (browserPackage in BROWSER_PACKAGES) {
+            val disambiguationClicked = ChromeDisambiguationHandler.handle(root) { node ->
+                node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            }
+            if (disambiguationClicked) {
+                lastActionTimestamp = now
+                root.recycle()
+                if (settings.loggingEnabled) {
+                    db.dismissalLogDao().insert(
+                        DismissalLog(
+                            timestamp = now,
+                            domain = domain,
+                            keyword = "disambiguation:continue",
+                            confidence = 1.0f,
+                            browserPackage = browserPackage
+                        )
+                    )
+                }
+                return
+            }
+        }
 
         val threshold = settings.confidenceThreshold
         val engine = DetectionEngine(scorer = scorer, threshold = threshold)
@@ -185,8 +225,7 @@ class BannerKillService : AccessibilityService() {
 
                 val clicked = scoredNode.node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
                 if (clicked) {
-                    // Track successful dismissals so re-engagement within 10 s is
-                    // detected as a false positive.
+                    lastActionTimestamp = now
                     undoMonitor.trackDismissal(
                         domain = domain,
                         keyword = scoredNode.matchedKeyword ?: "",
@@ -251,6 +290,7 @@ class BannerKillService : AccessibilityService() {
 
                     val clicked = scored.node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
                     if (clicked) {
+                        lastActionTimestamp = now
                         undoMonitor.trackDismissal(
                             domain = domain,
                             keyword = scored.matchedKeyword ?: "",

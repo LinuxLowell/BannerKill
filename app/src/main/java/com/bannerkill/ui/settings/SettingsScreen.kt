@@ -11,7 +11,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -25,6 +28,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.ui.res.painterResource
+import com.bannerkill.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,6 +48,7 @@ import java.util.Locale
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
+    onBack: () -> Unit,
     onNavigateToAccessibilitySettings: () -> Unit,
     onNavigateToKeywords: () -> Unit,
     onNavigateToLogs: () -> Unit,
@@ -63,7 +69,17 @@ fun SettingsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Settings") })
+            TopAppBar(
+                title = { Text("Settings") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
+                        )
+                    }
+                }
+            )
         }
     ) { paddingValues ->
         Column(
@@ -217,6 +233,14 @@ fun SettingsScreen(
             ListItem(
                 headlineContent = { Text("Domain Allowlist") },
                 supportingContent = { Text("Domains where BannerKill will take no action") },
+                leadingContent = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_nav_allowlist),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(28.dp)
+                    )
+                },
                 trailingContent = {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -228,6 +252,14 @@ fun SettingsScreen(
             ListItem(
                 headlineContent = { Text("Dismissal Log") },
                 supportingContent = { Text("View and export auto-dismissed banner events") },
+                leadingContent = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_nav_log),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(28.dp)
+                    )
+                },
                 trailingContent = {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -239,6 +271,14 @@ fun SettingsScreen(
             ListItem(
                 headlineContent = { Text("Manual Review") },
                 supportingContent = { Text("Review uncertain detections and correct false positives") },
+                leadingContent = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_nav_manual_review),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(28.dp)
+                    )
+                },
                 trailingContent = {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,

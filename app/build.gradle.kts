@@ -56,6 +56,7 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.core.splashscreen)
 
     // Compose
     val composeBom = platform(libs.compose.bom)
@@ -69,6 +70,7 @@ dependencies {
     // Activity + Lifecycle
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.ktx)
+    implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel.compose)
 
     // Navigation

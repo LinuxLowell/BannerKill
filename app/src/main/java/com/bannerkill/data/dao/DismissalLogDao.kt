@@ -18,6 +18,9 @@ interface DismissalLogDao {
     @Query("SELECT * FROM dismissal_log WHERE domain = :domain ORDER BY timestamp DESC")
     suspend fun getByDomain(domain: String): List<DismissalLog>
 
+    @Query("SELECT COUNT(*) FROM dismissal_log")
+    fun count(): Flow<Int>
+
     @Query("DELETE FROM dismissal_log WHERE timestamp < :cutoffTimestamp")
     suspend fun deleteOlderThan(cutoffTimestamp: Long)
 }

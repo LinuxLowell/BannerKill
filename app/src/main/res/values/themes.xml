@@ -1,4 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.BannerKill" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Base app theme — Compose owns all visual styling; this shell provides
+         a DayNight-capable window for the OS to use before Compose renders. -->
+    <style name="Theme.BannerKill" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+
+    <style name="Theme.BannerKill.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#0D0D0D</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.BannerKill</item>
+    </style>
+
 </resources>
